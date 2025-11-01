@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực - Đăng nhập/Đăng ký</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1e40af', secondary: '#3b82f6', accent: '#dc2626', text: '#1f2937' }
+                }
+            }
+        }
+    </script>
+    <style>
+        .full-center { min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #f3f4f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="font-sans text-text full-center">
+    
+    <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-primary">
+        
+        <div class="flex mb-6 border-b">
+            <button data-tab="login" class="tab-button w-1/2 py-3 text-center text-lg font-semibold text-gray-500 border-b-4 border-transparent hover:border-secondary transition duration-150">Đăng nhập</button>
+            <button data-tab="register" class="tab-button w-1/2 py-3 text-center text-lg font-semibold text-gray-500 border-b-4 border-transparent hover:border-secondary transition duration-150">Đăng ký</button>
+        </div>
+
+        <div id="loading-message" class="mt-4 mb-4 p-3 bg-yellow-100 text-yellow-700 rounded-lg font-medium text-center">Đang tải dữ liệu người dùng...</div>
+        <div id="error-message" class="mt-4 mb-4 p-3 bg-red-100 text-red-700 rounded-lg font-medium hidden"></div>
+
+        <div id="tab-login" class="tab-content active">
+            <h3 class="text-3xl font-bold mb-6 text-primary text-center">Đăng nhập</h3>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="login-username" class="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập</label>
+                    <input type="text" id="login-username" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <div class="mb-6">
+                    <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+                    <input type="password" id="login-password" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <button type="submit" id="login-submit-btn" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-secondary transition duration-150 shadow-lg" disabled>Đăng nhập</button>
+            </form>
+        </div>
+
+        <div id="tab-register" class="tab-content">
+            <h3 class="text-3xl font-bold mb-6 text-secondary text-center">Đăng ký mới</h3>
+            <p class="text-sm text-red-500 mb-4 text-center">Lưu ý: Chức năng này chỉ là **Mô phỏng**.</p>
+            <form id="register-form">
+                <div class="mb-4">
+                    <input type="text" id="reg-fullname" placeholder="Họ tên" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary">
+                </div>
+                <div class="mb-4">
+                    <input type="text" id="reg-username" placeholder="Tên đăng nhập" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary">
+                </div>
+                <div class="mb-6">
+                    <input type="password" id="reg-password" placeholder="Mật khẩu" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary">
+                </div>
+                <button type="submit" class="w-full bg-secondary text-white font-bold py-3 rounded-xl hover:bg-primary transition duration-150 shadow-lg">Đăng ký tài khoản</button>
+            </form>
+        </div>
+
+        <div id="tab-info" class="tab-content">
+            <h3 class="text-3xl font-bold mb-6 text-primary text-center">Đổi thông tin</h3>
+            <p class="text-gray-600 mb-4 text-center">Đang đổi thông tin cho người dùng: <span id="current-user-info" class="font-bold"></span></p>
+            <form id="info-form">
+                <div class="mb-4">
+                    <input type="text" placeholder="Họ tên mới" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <div class="mb-6">
+                    <input type="tel" placeholder="Điện thoại mới" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-secondary transition duration-150 shadow-lg">Lưu thông tin</button>
+            </form>
+        </div>
+
+        <div id="tab-password" class="tab-content">
+            <h3 class="text-3xl font-bold mb-6 text-primary text-center">Đổi mật khẩu</h3>
+            <form id="password-form">
+                <div class="mb-4">
+                    <input type="password" placeholder="Mật khẩu hiện tại" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <div class="mb-4">
+                    <input type="password" placeholder="Mật khẩu mới" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                 <div class="mb-6">
+                    <input type="password" placeholder="Nhập lại mật khẩu mới" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                </div>
+                <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-secondary transition duration-150 shadow-lg">Đổi mật khẩu</button>
+            </form>
+        </div>
+        
+        <p class="mt-6 text-center text-sm text-gray-600">
+            <a href="index.html" class="text-primary hover:text-secondary font-semibold transition duration-150">← Quay lại Trang chủ</a>
+        </p>
+
+    </div>
+
+    <script>
+        // --- Cấu hình & Dữ liệu Mock ---
+        // SỬA: Đồng bộ hóa key session với index.html
+        const SESSION_STORAGE_KEY = 'ecom_mock_session_key'; 
+        const INDEX_PAGE_URL = 'index.html';
+        
+        // URL Mock API của bạn (chỉ dùng cho việc GET dữ liệu)
+        const MOCK_API_URL = 'https://69054994ee3d0d14c1324992.mockapi.io/project/product/clothes'; 
+        
+        let allUsers = []; 
+        let loggedInUser = null;
+
+        // --- Hàm Tiện ích ---
+        
+        function displayError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+        
+        // --- Hàm Mock API ---
+        
+        /**
+         * Lấy danh sách người dùng từ MockAPI (chỉ GET)
+         */
+        async function fetchUsers() {
+            const loadingMsg = document.getElementById('loading-message');
+            const loginBtn = document.getElementById('login-submit-btn');
+
+            loadingMsg.classList.remove('hidden');
+            loginBtn.disabled = true;
+
+            try {
+                const response = await fetch(MOCK_API_URL);
+                if (!response.ok) {
+                    throw new Error(`Lỗi tải dữ liệu: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0].nguoi_dung)) {
+                     allUsers = data[0].nguoi_dung;
+                } else {
+                     displayError("Cấu trúc dữ liệu người dùng không hợp lệ.");
+                     return;
+                }
+                
+                loadingMsg.textContent = 'Đã tải xong dữ liệu người dùng.';
+                loadingMsg.classList.add('bg-green-100', 'text-green-700');
+                
+                setTimeout(() => {
+                    loadingMsg.classList.add('hidden');
+                }, 1500);
+                
+                loginBtn.disabled = false;
+
+            } catch (error) {
+                console.error("Lỗi kết nối MockAPI (Users):", error);
+                displayError("Không thể tải dữ liệu người dùng từ MockAPI. Vui lòng kiểm tra console hoặc URL.");
+            }
+        }
+
+
+        /**
+         * Tạo Session bằng cách chỉ lưu ID người dùng vào Session Storage.
+         * @param {string} ma_nguoi_dung 
+         */
+        function createMockSession(ma_nguoi_dung) {
+            // SỬ DỤNG SESSION STORAGE
+            sessionStorage.setItem(SESSION_STORAGE_KEY, ma_nguoi_dung); 
+            return true; 
+        }
+        
+        /**
+         * Lấy ID người dùng từ Session Storage và kiểm tra trong danh sách users đã tải.
+         */
+        function checkSession() {
+            // SỬ DỤNG SESSION STORAGE
+            const ma_nguoi_dung = sessionStorage.getItem(SESSION_STORAGE_KEY);
+            if (!ma_nguoi_dung) return null;
+            
+            const user = allUsers.find(u => u.ma_nguoi_dung === ma_nguoi_dung);
+            
+            if (user) {
+                loggedInUser = user;
+                return user;
+            } else {
+                // SỬ DỤNG SESSION STORAGE
+                sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                return null;
+            }
+        }
+
+        // --- Logic Tab UI & Form Submit ---
+
+        function switchTab(tabName) {
+            const tabs = ['login', 'register', 'info', 'password'];
+            tabs.forEach(tab => {
+                document.getElementById(`tab-${tab}`)?.classList.remove('active');
+                document.querySelector(`.tab-button[data-tab="${tab}"]`)?.classList.remove('border-primary', 'border-secondary', 'text-primary', 'text-secondary');
+                document.querySelector(`.tab-button[data-tab="${tab}"]`)?.classList.add('text-gray-500', 'border-transparent');
+            });
+
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            const activeButton = document.querySelector(`.tab-button[data-tab="${tabName}"]`);
+            
+            if (activeTab) activeTab.classList.add('active');
+            
+            if (activeButton) {
+                const color = (tabName === 'register' ? 'secondary' : 'primary');
+                activeButton.classList.add(`border-${color}`, `text-${color}`);
+                activeButton.classList.remove('text-gray-500', 'border-transparent');
+            }
+            
+            const tabNav = document.querySelector('.flex.mb-6.border-b');
+            // SỬA: Ẩn/hiện thanh điều hướng tab
+            if (tabNav) tabNav.style.display = (tabName === 'login' || tabName === 'register') ? 'flex' : 'none';
+
+            history.replaceState(null, '', `?tab=${tabName}`);
+        }
+
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        };
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('error-message').classList.add('hidden');
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = allUsers.find(u => u.ten_dang_nhap === username && u.mat_khau === password);
+
+            if (user) {
+                // Đăng nhập thành công -> Tạo Session và lưu ID người dùng vào sessionStorage
+                const success = createMockSession(user.ma_nguoi_dung);
+                if (success) {
+                    // SỬA: Thêm tham số authSuccess=true để index.html hiển thị thông báo
+                    window.location.href = `${INDEX_PAGE_URL}?authSuccess=true`; 
+                }
+            } else {
+                displayError("Tên đăng nhập hoặc mật khẩu không đúng.");
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            alert(`Đăng ký thành công tài khoản "${document.getElementById('reg-username').value}"! Vui lòng Đăng nhập.`);
+            switchTab('login'); 
+        }
+
+        function handleInfoUpdate(e) {
+             e.preventDefault();
+             alert(`Đã cập nhật thông tin cho ${loggedInUser.ho_ten} (Mô phỏng).`);
+             window.location.href = INDEX_PAGE_URL; 
+        }
+
+        function handlePasswordChange(e) {
+             e.preventDefault();
+             alert(`Đã đổi mật khẩu thành công cho ${loggedInUser.ho_ten} (Mô phỏng).`);
+             window.location.href = INDEX_PAGE_URL; 
+        }
+
+        // --- Khởi tạo ---
+        window.onload = async () => {
+            // BƯỚC 1: TẢI DỮ LIỆU NGƯỜI DÙNG TỪ MOCKAPI
+            await fetchUsers();
+            
+            const urlTab = getUrlParameter('tab') || 'login';
+            const user = checkSession(); // Kiểm tra Session Storage
+            
+            // BƯỚC 2: KIỂM TRA PHIÊN VÀ CHUYỂN TAB
+            if (user) {
+                // Nếu đã đăng nhập, chỉ cho phép ở lại trang này nếu tab là info hoặc password
+                if (urlTab === 'info' || urlTab === 'password') {
+                    switchTab(urlTab);
+                    document.getElementById('current-user-info').textContent = user.ho_ten;
+                } else {
+                    // Đã đăng nhập nhưng truy cập tab login/register -> chuyển về trang chủ
+                    window.location.href = INDEX_PAGE_URL; 
+                }
+            } else {
+                // Chưa đăng nhập: chỉ cho phép xem Đăng nhập hoặc Đăng ký
+                if (urlTab === 'login' || urlTab === 'register') {
+                     switchTab(urlTab);
+                } else {
+                     // Nếu cố truy cập tab info/password khi chưa đăng nhập -> chuyển về login
+                    switchTab('login');
+                }
+            }
+            
+            // BƯỚC 3: GẮN SỰ KIỆN
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+            });
+
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('register-form').addEventListener('submit', handleRegister);
+            document.getElementById('info-form').addEventListener('submit', handleInfoUpdate);
+            document.getElementById('password-form').addEventListener('submit', handlePasswordChange);
+        };
+    </script>
+</body>
+</html>
